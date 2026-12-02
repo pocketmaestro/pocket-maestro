@@ -1,0 +1,21 @@
+# Keeps the free Supabase database from auto-pausing (it pauses after 7 days with no activity).
+# Once a day it asks the database a harmless question that always answers "false".
+# It uses the public (publishable) key, reads no data, and can't see anything about anyone.
+name: Keep database awake
+on:
+  schedule:
+    - cron: "17 14 * * *"   # every day around 8:17 AM Central
+  workflow_dispatch: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Daily check-in
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
+            "https://nlfxnyhemzptkkoelhtv.supabase.co/rest/v1/rpc/in_class" \
+            -H "apikey: sb_publishable_T_gz513-u0sSsNdHeYV2Nw_2NE4h5Cn" \
+            -H "Content-Type: application/json" \
+            -d '{"c":"00000000-0000-0000-0000-000000000000"}')
+          echo "Database answered with HTTP $code"
+          test "$code" = "200"
